@@ -47,7 +47,7 @@ Steps to create a new release:
    Run the create_release.sh script from this directory. It will:
    - Display current versions in Package.swift
    - Prompt for new version
-   - Calculate checksums for all three frameworks from ../alliance-react-native-bridge/ios/dist
+   - Calculate checksums for all frameworks from ../alliance-react-native-bridge/ios/dist
    - Update Package.swift with new version and checksums
    - Create git tag
    - Create draft release and upload zip files (requires GitHub CLI)
@@ -68,9 +68,9 @@ Steps to create a new release:
 
      url: "<https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/1.0.1/AllianceReactNativeBridge.xcframework.zip>",
 
-   This must be done for all three frameworks: AllianceReactNativeBridge and Hermes.
+   This must be done for all frameworks: AllianceReactNativeBridge and Hermes.
 
-   Likewise if the checksum changed, change the checksum value for all three as well.
+   Likewise if the checksum changed, change the checksum value for all as well.
 
    You can now save the package and move on to creating the new release.
 
@@ -82,6 +82,6 @@ Steps to create a new release:
 
       Type in a title and any notes you want to add.
 
-      Drop in all three binary zip files: AllianceReactNativeBridge.xcframework.zip and hermes.xcframework.zip.
+      Drop in binary zip files: AllianceReactNativeBridge.xcframework.zip and hermes.xcframework.zip.
 
       Publish and then you are done :)
