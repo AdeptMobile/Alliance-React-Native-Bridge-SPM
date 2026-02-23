@@ -29,7 +29,6 @@ fi
 ZIP_FILES=(
     "AllianceReactNativeBridge.xcframework.zip"
     "hermes.xcframework.zip"
-    "BlazeSDK.xcframework.zip"
 )
 
 echo "Checking for required zip files..."
@@ -67,7 +66,6 @@ echo "Calculating checksums..."
 
 CHECKSUMS_ALLIANCE=""
 CHECKSUMS_HERMES=""
-CHECKSUMS_BLAZE=""
 
 for zip_file in "${ZIP_FILES[@]}"; do
     zip_path="$DIST_DIR/$zip_file"
@@ -77,8 +75,6 @@ for zip_file in "${ZIP_FILES[@]}"; do
         CHECKSUMS_ALLIANCE="$checksum"
     elif [[ "$zip_file" == "hermes.xcframework.zip" ]]; then
         CHECKSUMS_HERMES="$checksum"
-    elif [[ "$zip_file" == "BlazeSDK.xcframework.zip" ]]; then
-        CHECKSUMS_BLAZE="$checksum"
     fi
     
     echo "$zip_file: $checksum"
@@ -124,19 +120,6 @@ if [ -n "$CHECKSUMS_HERMES" ]; then
     ' "$PACKAGE_FILE" > "$PACKAGE_FILE.tmp" && mv "$PACKAGE_FILE.tmp" "$PACKAGE_FILE"
 fi
 
-if [ -n "$CHECKSUMS_BLAZE" ]; then
-    awk -v checksum="$CHECKSUMS_BLAZE" '
-        /\.binaryTarget\(/ { in_binary=1 }
-        in_binary && /name: "BlazeSDK"/ { in_target=1 }
-        in_target && /checksum:/ {
-            sub(/checksum: "[^"]*"/, "checksum: \"" checksum "\"")
-            in_target=0
-            in_binary=0
-        }
-        /^[[:space:]]*\)/ && in_binary { in_binary=0; in_target=0 }
-        { print }
-    ' "$PACKAGE_FILE" > "$PACKAGE_FILE.tmp" && mv "$PACKAGE_FILE.tmp" "$PACKAGE_FILE"
-fi
 
 echo ""
 echo "Package.swift updated successfully"

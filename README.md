@@ -27,7 +27,6 @@ Steps to create a new release:
 3. Prepare the binary frameworks. Ensure all three required frameworks are ready:
    - AllianceReactNativeBridge.xcframework.zip
    - hermes.xcframework.zip
-   - BlazeSDK.xcframework.zip
 
    If Hermes changed at all then we will need to regrab it. If not then continue using the same as we have been using, no change in checksum. If hermes did
    change then we will need to grab it from the pods directory. It is located in the
@@ -69,7 +68,7 @@ Steps to create a new release:
 
      url: "<https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/1.0.1/AllianceReactNativeBridge.xcframework.zip>",
 
-   This must be done for all three frameworks: AllianceReactNativeBridge, Hermes, and BlazeSDK.
+   This must be done for all three frameworks: AllianceReactNativeBridge and Hermes.
 
    Likewise if the checksum changed, change the checksum value for all three as well.
 
@@ -83,6 +82,6 @@ Steps to create a new release:
 
       Type in a title and any notes you want to add.
 
-      Drop in all three binary zip files: AllianceReactNativeBridge.xcframework.zip, hermes.xcframework.zip, and BlazeSDK.xcframework.zip.
+      Drop in all three binary zip files: AllianceReactNativeBridge.xcframework.zip and hermes.xcframework.zip.
 
       Publish and then you are done :)
