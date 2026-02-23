@@ -24,7 +24,7 @@ Steps to create a new release:
 
    We will use this checksum later
 
-3. Prepare the binary frameworks. Ensure all three required frameworks are ready:
+3. Prepare the binary frameworks. Ensure both required frameworks are ready:
    - AllianceReactNativeBridge.xcframework.zip
    - hermes.xcframework.zip
 
