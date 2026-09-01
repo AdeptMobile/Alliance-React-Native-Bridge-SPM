@@ -24,12 +24,12 @@ let package = Package(
         ),
         .binaryTarget(
             name: "AllianceReactNativeBridge",
-            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/1.2.3/AllianceReactNativeBridge.xcframework.zip",
-            checksum: "c369541dfd520ad71f89a6cfcc7626b5097c3f437539dfce8705f7e0364710c4"
+            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/1.2.4/AllianceReactNativeBridge.xcframework.zip",
+            checksum: "459bd69d5700f893f2bb3ca6b215e1339800245400b9d3b81efaafc0c42b8b70"
         ),
          .binaryTarget(
             name: "Hermes",
-            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/1.2.3/hermes.xcframework.zip",
+            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/1.2.4/hermes.xcframework.zip",
             checksum: "4a3712bfe47162a0bb54895c791aa5ed28f489962d4a1df51039e1857db62bd5"
         )
     ]
