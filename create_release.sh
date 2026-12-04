@@ -26,9 +26,13 @@ if ! command -v gh &> /dev/null; then
     exit 1
 fi
 
+# One zip per binary target in Package.swift; the target name is the zip name
+# without ".xcframework.zip".
 ZIP_FILES=(
     "AllianceReactNativeBridge.xcframework.zip"
-    "hermes.xcframework.zip"
+    "hermesvm.xcframework.zip"
+    "React.xcframework.zip"
+    "ReactNativeDependencies.xcframework.zip"
 )
 
 echo "Checking for required zip files..."
@@ -64,19 +68,10 @@ fi
 echo ""
 echo "Calculating checksums..."
 
-CHECKSUMS_ALLIANCE=""
-CHECKSUMS_HERMES=""
-
+CHECKSUMS=()
 for zip_file in "${ZIP_FILES[@]}"; do
-    zip_path="$DIST_DIR/$zip_file"
-    checksum=$(swift package compute-checksum "$zip_path")
-    
-    if [[ "$zip_file" == "AllianceReactNativeBridge.xcframework.zip" ]]; then
-        CHECKSUMS_ALLIANCE="$checksum"
-    elif [[ "$zip_file" == "hermes.xcframework.zip" ]]; then
-        CHECKSUMS_HERMES="$checksum"
-    fi
-    
+    checksum=$(swift package compute-checksum "$DIST_DIR/$zip_file")
+    CHECKSUMS+=("$checksum")
     echo "$zip_file: $checksum"
 done
 
@@ -90,36 +85,32 @@ fi
 
 OLD_VERSION=$(grep -oE 'releases/download/[^/]+' "$PACKAGE_FILE" | sed 's|releases/download/||' | head -1)
 
-sed -i '' "s|releases/download/$OLD_VERSION|releases/download/$NEW_VERSION|g" "$PACKAGE_FILE"
-
-if [ -n "$CHECKSUMS_ALLIANCE" ]; then
-    awk -v checksum="$CHECKSUMS_ALLIANCE" '
+# The release URLs and the checksums are replaced in memory and written back
+# once, after every target was found, so a renamed or missing target leaves
+# Package.swift as it was.
+manifest=$(sed "s|releases/download/$OLD_VERSION|releases/download/$NEW_VERSION|g" "$PACKAGE_FILE")
+for i in "${!ZIP_FILES[@]}"; do
+    target="${ZIP_FILES[$i]%.xcframework.zip}"
+    checksum="${CHECKSUMS[$i]}"
+    # awk exits non-zero unless it replaced the checksum inside the
+    # binaryTarget with exactly this name.
+    if ! manifest=$(printf '%s\n' "$manifest" | awk -v checksum="$checksum" -v target="$target" '
         /\.binaryTarget\(/ { in_binary=1 }
-        in_binary && /name: "AllianceReactNativeBridge"/ { in_target=1 }
+        in_binary && index($0, "name: \"" target "\"") { in_target=1 }
         in_target && /checksum:/ {
-            sub(/checksum: "[^"]*"/, "checksum: \"" checksum "\"")
+            if (sub(/checksum: "[^"]*"/, "checksum: \"" checksum "\"")) replaced=1
             in_target=0
             in_binary=0
         }
         /^[[:space:]]*\)/ && in_binary { in_binary=0; in_target=0 }
         { print }
-    ' "$PACKAGE_FILE" > "$PACKAGE_FILE.tmp" && mv "$PACKAGE_FILE.tmp" "$PACKAGE_FILE"
-fi
-
-if [ -n "$CHECKSUMS_HERMES" ]; then
-    awk -v checksum="$CHECKSUMS_HERMES" '
-        /\.binaryTarget\(/ { in_binary=1 }
-        in_binary && /name: "Hermes"/ { in_target=1 }
-        in_target && /checksum:/ {
-            sub(/checksum: "[^"]*"/, "checksum: \"" checksum "\"")
-            in_target=0
-            in_binary=0
-        }
-        /^[[:space:]]*\)/ && in_binary { in_binary=0; in_target=0 }
-        { print }
-    ' "$PACKAGE_FILE" > "$PACKAGE_FILE.tmp" && mv "$PACKAGE_FILE.tmp" "$PACKAGE_FILE"
-fi
-
+        END { exit replaced ? 0 : 1 }
+    '); then
+        echo "Error: could not replace the checksum of a binaryTarget named \"$target\" in Package.swift. Package.swift was not changed."
+        exit 1
+    fi
+done
+printf '%s\n' "$manifest" > "$PACKAGE_FILE"
 
 echo ""
 echo "Package.swift updated successfully"
