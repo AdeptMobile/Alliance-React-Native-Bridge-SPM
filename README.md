@@ -24,13 +24,13 @@ Steps to create a new release:
 
    We will use this checksum later
 
-3. Prepare the binary frameworks. Ensure both required frameworks are ready:
+3. Prepare the binary frameworks. Ensure all four required frameworks are ready:
    - AllianceReactNativeBridge.xcframework.zip
    - hermesvm.xcframework.zip
    - React.xcframework.zip
    - ReactNativeDependencies.xcframework.zip
 
-   From 2.0.0 (React Native 0.88) `./build-ios.sh` in alliance-react-native-bridge builds and zips all four into `ios/dist` and prints their checksums; steps 2 and 3 below describe what it does.
+   From 2.0.0 (React Native 0.88) `./build-ios.sh` in alliance-react-native-bridge builds and zips all four into `ios/dist` and prints their checksums. Step 2 above and the rest of this step describe what it does by hand; React and ReactNativeDependencies come from `Pods/React-Core-prebuilt` and `Pods/ReactNativeDependencies`.
 
    If Hermes changed at all then we will need to regrab it. If not then continue using the same as we have been using, no change in checksum. If hermes did
    change then we will need to grab it from the pods directory. It is located in the
@@ -42,7 +42,7 @@ Steps to create a new release:
 
    If hermes did change you will need to zip it and run a checksum on it
 
-   swift package compute-checksum hermes.xcframework.zip
+   swift package compute-checksum hermesvm.xcframework.zip
 
 4. Generate a release
 
@@ -72,7 +72,7 @@ Steps to create a new release:
 
      url: "<https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/1.0.1/AllianceReactNativeBridge.xcframework.zip>",
 
-   This must be done for all frameworks: AllianceReactNativeBridge and Hermes.
+   This must be done for all four frameworks: AllianceReactNativeBridge, hermesvm, React and ReactNativeDependencies.
 
    Likewise if the checksum changed, change the checksum value for all as well.
 
@@ -86,6 +86,6 @@ Steps to create a new release:
 
       Type in a title and any notes you want to add.
 
-      Drop in binary zip files: AllianceReactNativeBridge.xcframework.zip and hermes.xcframework.zip.
+      Drop in the four binary zip files: AllianceReactNativeBridge, hermesvm, React and ReactNativeDependencies (each `.xcframework.zip`).
 
       Publish and then you are done :)

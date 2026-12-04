@@ -68,8 +68,11 @@ fi
 echo ""
 echo "Calculating checksums..."
 
+CHECKSUMS=()
 for zip_file in "${ZIP_FILES[@]}"; do
-    echo "$zip_file: $(swift package compute-checksum "$DIST_DIR/$zip_file")"
+    checksum=$(swift package compute-checksum "$DIST_DIR/$zip_file")
+    CHECKSUMS+=("$checksum")
+    echo "$zip_file: $checksum"
 done
 
 echo ""
@@ -84,9 +87,9 @@ OLD_VERSION=$(grep -oE 'releases/download/[^/]+' "$PACKAGE_FILE" | sed 's|releas
 
 sed -i '' "s|releases/download/$OLD_VERSION|releases/download/$NEW_VERSION|g" "$PACKAGE_FILE"
 
-for zip_file in "${ZIP_FILES[@]}"; do
-    target="${zip_file%.xcframework.zip}"
-    checksum=$(swift package compute-checksum "$DIST_DIR/$zip_file")
+for i in "${!ZIP_FILES[@]}"; do
+    target="${ZIP_FILES[$i]%.xcframework.zip}"
+    checksum="${CHECKSUMS[$i]}"
     awk -v checksum="$checksum" -v target="$target" '
         /\.binaryTarget\(/ { in_binary=1 }
         in_binary && index($0, "name: \"" target "\"") { in_target=1 }
@@ -98,6 +101,10 @@ for zip_file in "${ZIP_FILES[@]}"; do
         /^[[:space:]]*\)/ && in_binary { in_binary=0; in_target=0 }
         { print }
     ' "$PACKAGE_FILE" > "$PACKAGE_FILE.tmp" && mv "$PACKAGE_FILE.tmp" "$PACKAGE_FILE"
+    if ! grep -q "checksum: \"$checksum\"" "$PACKAGE_FILE"; then
+        echo "Error: no binaryTarget named \"$target\" in Package.swift; its checksum was not updated."
+        exit 1
+    fi
 done
 
 echo ""
