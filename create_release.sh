@@ -26,9 +26,13 @@ if ! command -v gh &> /dev/null; then
     exit 1
 fi
 
+# One zip per binary target in Package.swift; the target name is the zip name
+# without ".xcframework.zip".
 ZIP_FILES=(
     "AllianceReactNativeBridge.xcframework.zip"
-    "hermes.xcframework.zip"
+    "hermesvm.xcframework.zip"
+    "React.xcframework.zip"
+    "ReactNativeDependencies.xcframework.zip"
 )
 
 echo "Checking for required zip files..."
@@ -64,20 +68,8 @@ fi
 echo ""
 echo "Calculating checksums..."
 
-CHECKSUMS_ALLIANCE=""
-CHECKSUMS_HERMES=""
-
 for zip_file in "${ZIP_FILES[@]}"; do
-    zip_path="$DIST_DIR/$zip_file"
-    checksum=$(swift package compute-checksum "$zip_path")
-    
-    if [[ "$zip_file" == "AllianceReactNativeBridge.xcframework.zip" ]]; then
-        CHECKSUMS_ALLIANCE="$checksum"
-    elif [[ "$zip_file" == "hermes.xcframework.zip" ]]; then
-        CHECKSUMS_HERMES="$checksum"
-    fi
-    
-    echo "$zip_file: $checksum"
+    echo "$zip_file: $(swift package compute-checksum "$DIST_DIR/$zip_file")"
 done
 
 echo ""
@@ -92,10 +84,12 @@ OLD_VERSION=$(grep -oE 'releases/download/[^/]+' "$PACKAGE_FILE" | sed 's|releas
 
 sed -i '' "s|releases/download/$OLD_VERSION|releases/download/$NEW_VERSION|g" "$PACKAGE_FILE"
 
-if [ -n "$CHECKSUMS_ALLIANCE" ]; then
-    awk -v checksum="$CHECKSUMS_ALLIANCE" '
+for zip_file in "${ZIP_FILES[@]}"; do
+    target="${zip_file%.xcframework.zip}"
+    checksum=$(swift package compute-checksum "$DIST_DIR/$zip_file")
+    awk -v checksum="$checksum" -v target="$target" '
         /\.binaryTarget\(/ { in_binary=1 }
-        in_binary && /name: "AllianceReactNativeBridge"/ { in_target=1 }
+        in_binary && index($0, "name: \"" target "\"") { in_target=1 }
         in_target && /checksum:/ {
             sub(/checksum: "[^"]*"/, "checksum: \"" checksum "\"")
             in_target=0
@@ -104,22 +98,7 @@ if [ -n "$CHECKSUMS_ALLIANCE" ]; then
         /^[[:space:]]*\)/ && in_binary { in_binary=0; in_target=0 }
         { print }
     ' "$PACKAGE_FILE" > "$PACKAGE_FILE.tmp" && mv "$PACKAGE_FILE.tmp" "$PACKAGE_FILE"
-fi
-
-if [ -n "$CHECKSUMS_HERMES" ]; then
-    awk -v checksum="$CHECKSUMS_HERMES" '
-        /\.binaryTarget\(/ { in_binary=1 }
-        in_binary && /name: "Hermes"/ { in_target=1 }
-        in_target && /checksum:/ {
-            sub(/checksum: "[^"]*"/, "checksum: \"" checksum "\"")
-            in_target=0
-            in_binary=0
-        }
-        /^[[:space:]]*\)/ && in_binary { in_binary=0; in_target=0 }
-        { print }
-    ' "$PACKAGE_FILE" > "$PACKAGE_FILE.tmp" && mv "$PACKAGE_FILE.tmp" "$PACKAGE_FILE"
-fi
-
+done
 
 echo ""
 echo "Package.swift updated successfully"

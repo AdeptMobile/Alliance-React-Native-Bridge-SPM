@@ -26,7 +26,11 @@ Steps to create a new release:
 
 3. Prepare the binary frameworks. Ensure both required frameworks are ready:
    - AllianceReactNativeBridge.xcframework.zip
-   - hermes.xcframework.zip
+   - hermesvm.xcframework.zip
+   - React.xcframework.zip
+   - ReactNativeDependencies.xcframework.zip
+
+   From 2.0.0 (React Native 0.88) `./build-ios.sh` in alliance-react-native-bridge builds and zips all four into `ios/dist` and prints their checksums; steps 2 and 3 below describe what it does.
 
    If Hermes changed at all then we will need to regrab it. If not then continue using the same as we have been using, no change in checksum. If hermes did
    change then we will need to grab it from the pods directory. It is located in the
