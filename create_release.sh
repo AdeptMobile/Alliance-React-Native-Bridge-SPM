@@ -87,25 +87,31 @@ OLD_VERSION=$(grep -oE 'releases/download/[^/]+' "$PACKAGE_FILE" | sed 's|releas
 
 sed -i '' "s|releases/download/$OLD_VERSION|releases/download/$NEW_VERSION|g" "$PACKAGE_FILE"
 
+# The checksums are replaced in memory and written back once, after every
+# target was found, so a renamed or missing target leaves them all as they were.
+manifest=$(cat "$PACKAGE_FILE")
 for i in "${!ZIP_FILES[@]}"; do
     target="${ZIP_FILES[$i]%.xcframework.zip}"
     checksum="${CHECKSUMS[$i]}"
-    awk -v checksum="$checksum" -v target="$target" '
+    # awk exits non-zero unless it replaced the checksum inside the
+    # binaryTarget with exactly this name.
+    if ! manifest=$(printf '%s\n' "$manifest" | awk -v checksum="$checksum" -v target="$target" '
         /\.binaryTarget\(/ { in_binary=1 }
         in_binary && index($0, "name: \"" target "\"") { in_target=1 }
         in_target && /checksum:/ {
-            sub(/checksum: "[^"]*"/, "checksum: \"" checksum "\"")
+            if (sub(/checksum: "[^"]*"/, "checksum: \"" checksum "\"")) replaced=1
             in_target=0
             in_binary=0
         }
         /^[[:space:]]*\)/ && in_binary { in_binary=0; in_target=0 }
         { print }
-    ' "$PACKAGE_FILE" > "$PACKAGE_FILE.tmp" && mv "$PACKAGE_FILE.tmp" "$PACKAGE_FILE"
-    if ! grep -q "checksum: \"$checksum\"" "$PACKAGE_FILE"; then
-        echo "Error: no binaryTarget named \"$target\" in Package.swift; its checksum was not updated."
+        END { exit replaced ? 0 : 1 }
+    '); then
+        echo "Error: could not replace the checksum of a binaryTarget named \"$target\" in Package.swift. No checksums were changed."
         exit 1
     fi
 done
+printf '%s\n' "$manifest" > "$PACKAGE_FILE"
 
 echo ""
 echo "Package.swift updated successfully"
