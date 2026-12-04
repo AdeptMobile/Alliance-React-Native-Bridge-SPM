@@ -85,11 +85,10 @@ fi
 
 OLD_VERSION=$(grep -oE 'releases/download/[^/]+' "$PACKAGE_FILE" | sed 's|releases/download/||' | head -1)
 
-sed -i '' "s|releases/download/$OLD_VERSION|releases/download/$NEW_VERSION|g" "$PACKAGE_FILE"
-
-# The checksums are replaced in memory and written back once, after every
-# target was found, so a renamed or missing target leaves them all as they were.
-manifest=$(cat "$PACKAGE_FILE")
+# The release URLs and the checksums are replaced in memory and written back
+# once, after every target was found, so a renamed or missing target leaves
+# Package.swift as it was.
+manifest=$(sed "s|releases/download/$OLD_VERSION|releases/download/$NEW_VERSION|g" "$PACKAGE_FILE")
 for i in "${!ZIP_FILES[@]}"; do
     target="${ZIP_FILES[$i]%.xcframework.zip}"
     checksum="${CHECKSUMS[$i]}"
@@ -107,7 +106,7 @@ for i in "${!ZIP_FILES[@]}"; do
         { print }
         END { exit replaced ? 0 : 1 }
     '); then
-        echo "Error: could not replace the checksum of a binaryTarget named \"$target\" in Package.swift. No checksums were changed."
+        echo "Error: could not replace the checksum of a binaryTarget named \"$target\" in Package.swift. Package.swift was not changed."
         exit 1
     fi
 done
