@@ -25,23 +25,23 @@ let package = Package(
         ),
         .binaryTarget(
             name: "AllianceReactNativeBridge",
-            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.0.0/AllianceReactNativeBridge.xcframework.zip",
-            checksum: "f7d74554111b60707cf6cca89cc90a901ac9f40eb822456c37bb59811bbf1829"
+            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.1.0/AllianceReactNativeBridge.xcframework.zip",
+            checksum: "587389619daa8b59244cdc351ad4104156f24b3ca42786f0a00f756fdbe7037a"
         ),
         .binaryTarget(
             name: "hermesvm",
-            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.0.0/hermesvm.xcframework.zip",
-            checksum: "0911d5e2b70b8b0f660201769f32d429547427871f92127e0790298d003cb9b1"
+            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.1.0/hermesvm.xcframework.zip",
+            checksum: "0bc1b6e94c895931276f56d35099c52680eab607753fd454d9ad9c6923468570"
         ),
         .binaryTarget(
             name: "React",
-            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.0.0/React.xcframework.zip",
-            checksum: "31ff1af80f7a7dd00dbda0947df5009a87edb37cd04699c98e53f05e771cbb54"
+            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.1.0/React.xcframework.zip",
+            checksum: "799625128f2111bf8c5cac06395d5c933629f210afc2371f17bb6036434961f4"
         ),
         .binaryTarget(
             name: "ReactNativeDependencies",
-            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.0.0/ReactNativeDependencies.xcframework.zip",
-            checksum: "10043634375bb050c529bc9b79c8e86482f8bdb549b63e846cca47a1cb19a7f4"
+            url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.1.0/ReactNativeDependencies.xcframework.zip",
+            checksum: "f433f565f5ac7cc6d413edfdfa59c0155ed12bc4d689c985d7089aea5072fc63"
         ),
     ]
 )
