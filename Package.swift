@@ -26,22 +26,22 @@ let package = Package(
         .binaryTarget(
             name: "AllianceReactNativeBridge",
             url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.1.0/AllianceReactNativeBridge.xcframework.zip",
-            checksum: "e5e749cbb2d5f1c24cfc1ac2cf7748a0e92ebc9d60d6f5fa200b28571ff536f2"
+            checksum: "587389619daa8b59244cdc351ad4104156f24b3ca42786f0a00f756fdbe7037a"
         ),
         .binaryTarget(
             name: "hermesvm",
             url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.1.0/hermesvm.xcframework.zip",
-            checksum: "82eba7684777260693472c72a14eb14128a88b4a29215c2b8fec5684eaba8784"
+            checksum: "0bc1b6e94c895931276f56d35099c52680eab607753fd454d9ad9c6923468570"
         ),
         .binaryTarget(
             name: "React",
             url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.1.0/React.xcframework.zip",
-            checksum: "178018173b9ee848ec70cd81c9385ff62fa4813fd5edda87c9eeea9af6815d4b"
+            checksum: "799625128f2111bf8c5cac06395d5c933629f210afc2371f17bb6036434961f4"
         ),
         .binaryTarget(
             name: "ReactNativeDependencies",
             url: "https://github.com/AdeptMobile/Alliance-React-Native-Bridge-SPM/releases/download/2.1.0/ReactNativeDependencies.xcframework.zip",
-            checksum: "751b4e3ef134417ff02e88261f337387a80d0bcb458cb5296cb133c8c0b48892"
+            checksum: "f433f565f5ac7cc6d413edfdfa59c0155ed12bc4d689c985d7089aea5072fc63"
         ),
     ]
 )
